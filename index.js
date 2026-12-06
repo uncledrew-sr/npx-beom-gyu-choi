@@ -2,7 +2,6 @@
 
 import chalk from 'chalk';
 import boxen from 'boxen';
-import Table from 'cli-table3';
 
 // ============================================
 // Text Styles
@@ -20,13 +19,11 @@ const descriptionStyle = chalk.hex('#CBD5E1');
 // Responsive Settings
 // ============================================
 
-// CARD_COLUMNS allows manual layout testing.
 const terminalWidth =
   Number(process.env.CARD_COLUMNS) ||
   process.stdout.columns ||
   80;
 
-// Reserve space for boxen borders, padding, margin.
 const contentWidth = Math.max(18, terminalWidth - 8);
 
 const layout =
@@ -34,8 +31,6 @@ const layout =
   contentWidth >= 70 ? 'medium' :
   'compact';
 
-// Calculate approximate terminal display width.
-// Hangul and most emoji occupy two columns.
 const segmenter = new Intl.Segmenter('en', {
   granularity: 'grapheme'
 });
@@ -56,7 +51,6 @@ function displayWidth(text) {
   return width;
 }
 
-// Wrap text to the available content width.
 function wrapText(text, firstIndent = '', nextIndent = firstIndent) {
   const words = text.trim().split(/\s+/);
   const lines = [];
@@ -109,7 +103,7 @@ function wrapText(text, firstIndent = '', nextIndent = firstIndent) {
 // ============================================
 
 const name = ' Beomgyu Choi ';
-const handle = 'Software Engineer (Cloud / Full-Stack)';
+const handle = 'Software Engineer (AI / Cloud Infra / DevOps)';
 
 const header =
   displayWidth(`${name} / ${handle}`) <= contentWidth
@@ -118,14 +112,19 @@ const header =
 
 const tagline = chalk.white('"Buy and hold."');
 
-// Experience: keep dates inline on wide screens.
+// ============================================
+// Experience
+// ============================================
+
 function experience(title, period, description) {
-  const heading = layout === 'wide'
-    ? `  • ${valueStyle(title)} ${dateStyle(period)}`
-    : [
-        valueStyle(wrapText(title, '  • ', '    ')),
-        dateStyle(wrapText(period, '    ', '    '))
-      ].join('\n');
+  const heading =
+    layout === 'wide' &&
+    displayWidth(`  • ${title} ${period}`) <= contentWidth
+      ? `  • ${valueStyle(title)} ${dateStyle(period)}`
+      : [
+          valueStyle(wrapText(title, '  • ', '    ')),
+          dateStyle(wrapText(period, '    ', '    '))
+        ].join('\n');
 
   return [
     heading,
@@ -148,122 +147,6 @@ const work = [
     'Conducted research on NLP and LLM architectures.'
   )
 ].join('\n');
-
-// ============================================
-// Honors & Awards Data
-// ============================================
-
-const awards = [
-  {
-    date: 'Feb 26, 2026',
-    title: 'ICAIIC 2026 (Tokyo, Japan)',
-    achievement: 'Poster Present.',
-    field: 'NLP, T5',
-    emoji: '🌐',
-    color: '#A020F0'
-  },
-  {
-    date: 'Dec 18, 2025',
-    title: '한국데이터사이언스학회 동계종합학술대회',
-    achievement: 'Honorable Mention',
-    field: 'CV, Edge AI',
-    emoji: '🏅',
-    color: '#CD7F32'
-  },
-  {
-    date: 'Dec 04, 2025',
-    title: 'RISE Capstone Design Result-Presentation',
-    achievement: 'Excellence Prize',
-    field: 'NLP, T5',
-    emoji: '🥈',
-    color: '#C0C0C0'
-  },
-  {
-    date: 'Aug 19, 2025',
-    title: 'In-Jeju Challenge',
-    achievement: 'Grand Prize',
-    field: 'Infra, BE',
-    emoji: '🏆',
-    color: '#FACC15'
-  }
-];
-
-// ============================================
-// Responsive Honors & Awards
-// ============================================
-
-function renderAwards() {
-
-  // Compact: borderless list with emoji
-  if (layout === 'compact') {
-    return awards.map(award => {
-      const achievement = chalk.bold.hex(award.color)(
-        `${award.emoji} ${award.achievement}`
-      );
-
-      return [
-        dateStyle(`  ${award.date}`),
-        `  ${achievement}`,
-        valueStyle(wrapText(award.title, '  ', '    ')),
-        descriptionStyle(wrapText(award.field, '  ', '    '))
-      ].join('\n');
-    }).join('\n\n');
-  }
-
-  // Wide: 4 columns
-  // Medium: 3 columns
-  const isWide = layout === 'wide';
-
-  const table = new Table({
-    head: isWide
-      ? [
-          titleStyle('Date'),
-          titleStyle('Title / Event'),
-          titleStyle('Achievement'),
-          titleStyle('Field')
-        ]
-      : [
-          titleStyle('Date'),
-          titleStyle('Title / Event'),
-          titleStyle('Achievement')
-        ],
-
-    colWidths: isWide
-      ? [14, 38, 22, 14]
-      : [14, 31, 21],
-
-    wordWrap: true,
-
-    style: {
-      head: [],
-      border: ['white']
-    }
-  });
-
-  for (const award of awards) {
-    const achievement = chalk.bold.hex(award.color)(
-      award.achievement
-    );
-
-    if (isWide) {
-      table.push([
-        dateStyle(award.date),
-        valueStyle(award.title),
-        achievement,
-        valueStyle(award.field)
-      ]);
-    } else {
-      table.push([
-        dateStyle(award.date),
-        valueStyle(award.title) +
-          '\n' + descriptionStyle(award.field),
-        achievement
-      ]);
-    }
-  }
-
-  return table.toString();
-}
 
 // ============================================
 // Contact & Links
@@ -322,9 +205,6 @@ const output = [
   tagline,
   '',
   work,
-  '',
-  labelStyle('Honors & Awards'),
-  renderAwards(),
   '',
   contact,
   '',
